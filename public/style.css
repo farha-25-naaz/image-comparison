@@ -1,0 +1,257 @@
+/* Custom CSS Variables - Dark, professional palette */
+:root {
+    --color-primary: #00e0b7; /* Electric Teal/Cyan for main accents */
+    --color-secondary: #00a887; /* Darker Teal for hover */
+    --color-background: #121212; /* Deep Black/Dark Gray */
+    --color-card-bg: rgba(255, 255, 255, 0.05); /* Semi-transparent dark card */
+    --color-text-main: #e0e0e0; /* Off-white text */
+    --color-text-light: #888; /* Gray utility text */
+    --color-border: rgba(255, 255, 255, 0.1); /* Subtle white border */
+    
+    /* Result Colors (Adjusted for dark background visibility) */
+    --color-success: #4ade80; /* Brighter Green */
+    --color-warning: #facc15; /* Brighter Yellow */
+    --color-danger: #f87171; /* Brighter Red */
+
+    --font-heading: 'Montserrat', sans-serif;
+    --font-body: 'Roboto Mono', monospace; /* Techy Monospace for body */
+}
+
+/* ---------------------------------
+   GLOBAL & BACKGROUND DESIGN
+   --------------------------------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-body);
+    background: var(--color-background);
+    color: var(--color-text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 50px 20px;
+    overflow-x: hidden;
+}
+
+/* Animated Geometric Background */
+.background-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 120%, rgba(30, 30, 30, 1) 0%, rgba(18, 18, 18, 1) 100%);
+    z-index: 0;
+}
+
+/* Individual Background Shapes */
+.shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.1;
+    background-color: var(--color-primary);
+    animation: moveShapes 15s infinite alternate;
+}
+.shape-1 { top: 10%; left: 10%; width: 200px; height: 200px; animation-delay: 0s; }
+.shape-2 { bottom: 5%; right: 15%; width: 300px; height: 300px; animation-delay: 5s; }
+.shape-3 { top: 40%; right: 5%; width: 150px; height: 150px; animation-delay: 10s; }
+
+@keyframes moveShapes {
+    from { transform: translate(0, 0) rotate(0deg); }
+    to { transform: translate(20px, 50px) rotate(15deg); }
+}
+
+/* ---------------------------------
+   APP CARD & HEADER
+   --------------------------------- */
+.app-wrapper {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 900px;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+    padding: 50px;
+    /* Minimalist Glass Effect on Dark Theme */
+    background: rgba(40, 40, 40, 0.5); 
+    backdrop-filter: blur(10px); 
+    border: 1px solid var(--color-border);
+}
+
+.app-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.app-header h1 {
+    font-family: var(--font-heading);
+    font-size: 2.5em;
+    color: var(--color-text-main);
+}
+
+.app-header .accent-text {
+    color: var(--color-primary);
+    font-weight: 800;
+}
+
+.app-header p {
+    color: var(--color-text-light);
+    font-size: 1em;
+}
+
+/* ---------------------------------
+   INPUT & BUTTONS
+   --------------------------------- */
+.input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.image-input-card {
+    background: rgba(0, 0, 0, 0.2); /* Darker interior card */
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+}
+
+.image-input-card h2 {
+    color: var(--color-primary);
+    font-size: 1.2em;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+/* Custom File Input/Label Styling - Sleek look */
+.image-input-card input[type="file"] { display: none; }
+
+.file-label {
+    display: block;
+    padding: 12px 15px;
+    background: var(--color-primary);
+    color: var(--color-background);
+    text-align: center;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 600;
+    margin-bottom: 15px;
+    box-shadow: 0 0 10px rgba(0, 224, 183, 0.4);
+}
+
+.file-label:hover {
+    background: var(--color-secondary);
+    box-shadow: 0 0 15px rgba(0, 224, 183, 0.8);
+}
+
+.image-preview {
+    height: 250px; 
+    border: 2px dashed var(--color-text-light);
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+/* Style for the actual image tag inside the preview container */
+.image-preview img {
+    /* 1. Ensure the image is constrained by its parent's dimensions */
+    max-width: 100%;
+    max-height: 100%;
+    width: auto; /* Allow image to use its natural width up to max */
+    height: auto; /* Allow image to use its natural height up to max */
+    
+    /* 2. The critical property: tells the browser how to fit the image. */
+    object-fit: contain; 
+    
+    /* 3. Remove any blur that might be applied by incorrect scaling */
+    image-rendering: auto; 
+    
+    /* Optional: Small border radius for a softer look */
+    border-radius: 6px; 
+}
+
+.image-preview p {
+    color: var(--color-text-light);
+    font-style: italic;
+}
+
+/* Compare Button Styling - Attractive and bold */
+.compare-button {
+    display: block;
+    width: 80%;
+    margin: 40px auto 20px auto;
+    padding: 18px;
+    font-size: 1.2em;
+    font-weight: bold;
+    color: var(--color-background);
+    background: var(--color-primary);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(0, 224, 183, 0.6);
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+}
+
+.compare-button:hover {
+    background: var(--color-secondary);
+    transform: scale(1.02);
+    box-shadow: 0 0 30px rgba(0, 224, 183, 1);
+}
+
+.compare-button:disabled {
+    background: #444;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* ---------------------------------
+   RESULT AREA
+   --------------------------------- */
+.result-card {
+    text-align: center;
+    padding: 30px;
+    margin-top: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--color-primary); /* Primary color outline */
+    box-shadow: 0 0 25px rgba(0, 224, 183, 0.3); /* Subtle glow */
+}
+
+.result-card h2 {
+    color: var(--color-primary);
+    font-size: 1.4em;
+    margin-bottom: 20px;
+}
+
+.result-card #resultText {
+    min-height: 50px; 
+    font-size: 1.4em;
+}
+
+/* Score Display Styling */
+.score-main {
+    font-family: var(--font-heading);
+    font-size: 3em; 
+    font-weight: 800;
+    margin: 10px 0;
+}
+
+.score-detail {
+    font-size: 1em;
+    color: var(--color-text-light);
+}
+
+/* Dynamic Colors */
+.text-success { color: var(--color-success); }
+.text-warning { color: var(--color-warning); }
+.text-danger { color: var(--color-danger); }

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Sync | Deep Learning Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Roboto+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-canvas">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    
+    <div class="app-wrapper glass-effect">
+        <header class="app-header">
+            <h1>Image Similarity <span class="accent-text">//Analyzer</span></h1>
+            <p>Upload images and compare their similarity.</p>
+        </header>
+
+        <form id="uploadForm" class="upload-form">
+            <div class="input-grid">
+                
+                <div class="image-input-card">
+                    <h2>Input Image A</h2>
+                    <input type="file" id="image1" name="image1" accept="image/*" required>
+                    <label for="image1" class="file-label">Load Source Image</label>
+                    <div class="image-preview" id="preview1">
+                        <p>A: Waiting for image...</p>
+                    </div>
+                </div>
+                
+                <div class="image-input-card">
+                    <h2>Input Image B</h2>
+                    <input type="file" id="image2" name="image2" accept="image/*" required>
+                    <label for="image2" class="file-label">Load Target Image</label>
+                    <div class="image-preview" id="preview2">
+                        <p>B: Waiting for image...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" id="CompareButton" class="compare-button primary-btn shine-effect">
+                RUN ANALYSIS
+            </button>
+        </form>
+
+        <div class="result-card">
+            <h2>Analysis Output</h2>
+            <p id="resultText">Load both files and click RUN ANALYSIS to process.</p>
+        </div>
+    </div>
+    
+    <script>
+        // --- JAVASCRIPT LOGIC (The functional part remains the same) ---
+        // Includes setupImagePreview, form submission, and score coloring.
+        
+        const API_ENDPOINT = 'http://127.0.0.1:5000/api/compare'; 
+        const form = document.getElementById('uploadForm');
+        const image1Input = document.getElementById('image1');
+        const image2Input = document.getElementById('image2');
+        const resultText = document.getElementById('resultText');
+        const compareButton = document.getElementById('CompareButton');
+
+        function setupImagePreview(inputId, previewId) {
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+            const label = input.nextElementSibling;
+
+            input.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.innerHTML = `<img src="${e.target.result}" alt="Image Preview">`;
+                        label.textContent = file.name;
+                    }
+                    reader.readAsDataURL(file);
+                } else {
+                    preview.innerHTML = `<p>${inputId.slice(-1) === '1' ? 'A' : 'B'}: Waiting for image...</p>`;
+                    label.textContent = 'Load Source Image'; // Adjusted text
+                }
+            });
+        }
+        
+        setupImagePreview('image1', 'preview1');
+        setupImagePreview('image2', 'preview2');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const file1 = image1Input.files[0];
+            const file2 = image2Input.files[0];
+
+            if (!file1 || !file2) {
+                resultText.innerHTML = "<b>ERROR:</b> Please provide both vector inputs.";
+                return;
+            }
+
+            resultText.innerHTML = "<b>Processing Vectors...</b> Stand by for output.";
+            compareButton.disabled = true;
+            compareButton.textContent = "PROCESSING...";
+
+            const formData = new FormData();
+            formData.append('image1', file1);
+            formData.append('image2', file2);
+
+            try {
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                compareButton.textContent = "RUN ANALYSIS";
+
+                if (!response.ok || data.status !== 'success') {
+                    resultText.innerHTML = `<b>FAILURE:</b> ${data.error || 'Vector computation failed.'}`;
+                    return;
+                }
+
+                const rawScore = data.score;
+                const percentage = (rawScore * 100).toFixed(2);
+                
+                // Color grading based on score
+                const colorClass = rawScore > 0.85 ? 'text-success' : rawScore > 0.5 ? 'text-warning' : 'text-danger';
+                
+                resultText.innerHTML = `
+                    <p class="score-main ${colorClass}">
+                        <b>${rawScore.toFixed(4)}</b> ( ${percentage}% )
+                    </p>
+                    <p class="score-detail">
+                        Range (0-1)
+                    </p>
+                `;
+
+            } catch (error) {
+                console.error('Fetch error:', error);
+                compareButton.textContent = "RUN ANALYSIS";
+                resultText.innerHTML = '<b>CONNECTION ERROR:</b> Ensure Flask API is operational.';
+            } finally {
+                compareButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
